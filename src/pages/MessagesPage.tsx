@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import {
   Box,
@@ -64,7 +63,9 @@ function MessagesPage() {
     loadMessages();
   }, [page, status, direction, search]);
 
-  const getStatusColor = (value: string) => {
+  const getStatusColor = (
+    value: string,
+  ): "success" | "error" | "warning" | "default" => {
     switch (value) {
       case "Completed":
         return "success";
@@ -151,7 +152,7 @@ function MessagesPage() {
             No messages found.
           </Alert>
         ) : (
-          <TableContainer>
+          <TableContainer sx={{ overflowX: "auto" }}>
             <Table>
               <TableHead>
                 <TableRow>
@@ -162,6 +163,7 @@ function MessagesPage() {
                   <TableCell>Direction</TableCell>
                   <TableCell>Status</TableCell>
                   <TableCell>Received At</TableCell>
+                  <TableCell sx={{ minWidth: 300 }}>Error Message</TableCell>
                 </TableRow>
               </TableHead>
 
@@ -169,10 +171,15 @@ function MessagesPage() {
                 {messages.map((message) => (
                   <TableRow key={message.id} hover>
                     <TableCell>{message.messageId}</TableCell>
+
                     <TableCell>{message.messageType}</TableCell>
+
                     <TableCell>{message.sourceSystem}</TableCell>
+
                     <TableCell>{message.destinationSystem}</TableCell>
+
                     <TableCell>{message.direction}</TableCell>
+
                     <TableCell>
                       <Chip
                         label={message.status}
@@ -180,8 +187,30 @@ function MessagesPage() {
                         size="small"
                       />
                     </TableCell>
+
                     <TableCell>
                       {new Date(message.receivedAt).toLocaleString()}
+                    </TableCell>
+
+                    {/* Error Message */}
+                    <TableCell sx={{ minWidth: 300, maxWidth: 450 }}>
+                      {message.errorMessage &&
+                      message.errorMessage.trim() !== "" ? (
+                        <Typography
+                          variant="body2"
+                          color="error"
+                          sx={{
+                            whiteSpace: "normal",
+                            overflowWrap: "anywhere",
+                          }}
+                        >
+                          {message.errorMessage}
+                        </Typography>
+                      ) : (
+                        <Typography variant="body2" color="text.secondary">
+                          —
+                        </Typography>
+                      )}
                     </TableCell>
                   </TableRow>
                 ))}
@@ -190,6 +219,7 @@ function MessagesPage() {
           </TableContainer>
         )}
 
+        {/* Pagination */}
         {!loading && !error && totalCount > 0 && (
           <Box
             sx={{

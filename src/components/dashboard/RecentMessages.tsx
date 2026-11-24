@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 
 import {
@@ -37,11 +36,7 @@ function RecentMessages() {
         setMessages(data);
         setError(null);
       } catch (err) {
-        setError(
-          err instanceof Error
-            ? err.message
-            : "Something went wrong."
-        );
+        setError(err instanceof Error ? err.message : "Something went wrong.");
       } finally {
         setLoading(false);
       }
@@ -51,7 +46,7 @@ function RecentMessages() {
   }, []);
 
   const getStatusColor = (
-    status: AuditMessage["status"]
+    status: AuditMessage["status"],
   ): "success" | "warning" | "error" => {
     switch (status) {
       case "Completed":
@@ -76,11 +71,7 @@ function RecentMessages() {
           Recent Messages
         </Typography>
 
-        <Typography
-          variant="body2"
-          color="text.secondary"
-          sx={{ mb: 3 }}
-        >
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
           Latest messages processed by the integration middleware.
         </Typography>
 
@@ -90,14 +81,10 @@ function RecentMessages() {
           </Box>
         )}
 
-        {error && (
-          <Alert severity="error">
-            {error}
-          </Alert>
-        )}
+        {error && <Alert severity="error">{error}</Alert>}
 
         {!loading && !error && (
-          <TableContainer>
+          <TableContainer sx={{ overflowX: "auto" }}>
             <Table>
               <TableHead>
                 <TableRow>
@@ -107,6 +94,7 @@ function RecentMessages() {
                   <TableCell>Destination</TableCell>
                   <TableCell>Status</TableCell>
                   <TableCell>Received At</TableCell>
+                  <TableCell>Error Message</TableCell>
                 </TableRow>
               </TableHead>
 
@@ -114,8 +102,11 @@ function RecentMessages() {
                 {messages.map((message) => (
                   <TableRow key={message.id} hover>
                     <TableCell>{message.messageId}</TableCell>
+
                     <TableCell>{message.messageType}</TableCell>
+
                     <TableCell>{message.sourceSystem}</TableCell>
+
                     <TableCell>{message.destinationSystem}</TableCell>
 
                     <TableCell>
@@ -129,12 +120,31 @@ function RecentMessages() {
                     <TableCell>
                       {new Date(message.receivedAt).toLocaleString()}
                     </TableCell>
+
+                    <TableCell sx={{ minWidth: 250, maxWidth: 400 }}>
+                      {message.errorMessage?.trim() ? (
+                        <Typography
+                          variant="body2"
+                          color="error"
+                          sx={{
+                            whiteSpace: "normal",
+                            overflowWrap: "anywhere",
+                          }}
+                        >
+                          {message.errorMessage}
+                        </Typography>
+                      ) : (
+                        <Typography variant="body2" color="text.secondary">
+                          —
+                        </Typography>
+                      )}
+                    </TableCell>
                   </TableRow>
                 ))}
 
                 {messages.length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={6} align="center">
+                    <TableCell colSpan={7} align="center">
                       No messages found.
                     </TableCell>
                   </TableRow>
